@@ -2,12 +2,29 @@ services:
   gitea:
     image: gitea/gitea:latest
     container_name: gitea
-    restart: always
+    restart: unless-stopped
     ports:
       - "3000:3000"
       - "222:22"
     volumes:
       - gitea_data:/data
-
+    environment:
+      - GITEA__actions__ENABLED=true
+      - GITEA__packages__ENABLED=true
+ 
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea_runner
+    restart: unless-stopped
+    depends_on:
+      - gitea
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - runner_data:/data
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=${RUNNER_TOKEN}
+ 
 volumes:
   gitea_data:
+  runner_data:
